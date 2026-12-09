@@ -8,8 +8,6 @@ geo.py — distances, and which ZIP code a point is in.
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-from shapely import points
-
 from .settings import LATLON_CRS, METERS_CRS
 
 
@@ -57,7 +55,8 @@ def points_in_zips(frame: pd.DataFrame, lat: str, lon: str,
     rows = frame.dropna(subset=[lat, lon])
     points = gpd.GeoDataFrame(rows, geometry=gpd.points_from_xy(rows[lon], rows[lat]),
                           crs=LATLON_CRS)
-    joined = gpd.sjoin(points, zips[["zip", "geometry"]], how="left", predicate="within")
+    joined = gpd.sjoin(points, zips[["zip", "geometry"]], how="left",
+    predicate="within")
     joined = joined[~joined.index.duplicated()]
     return joined["zip"].reindex(frame.index)
 
