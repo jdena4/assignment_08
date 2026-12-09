@@ -1,12 +1,29 @@
-Write your reflection here.
+What I learned
+I learned how to do a spatial join (point-in-polygon) with gpd.sjoin to find
+which ZIP each member's Home and Work point falls in. points_from_xy takes
+longitude first, then latitude. To find each ZIP's centroid I had to project to
+meters (EPSG:32618) first, because degrees aren't the same size everywhere.
+Heatmaps showed busy times by day and hour, violin plots showed the spread of
+order totals, and the choropleth colored each ZIP by a value using GeoJSON.
 
-See reflection.md for what makes a good reflection — be specific, use the
-terminology from this assignment (heatmap, violin plot, interactive chart, hover,
-Folium marker, popup, choropleth, GeoJSON, polygon, spatial join,
-point-in-polygon, coordinate reference system, projection, centroid, haversine
-distance, feature engineering, rule-based classification, validation set,
-agreement, anchor, site score), and make it actionable.
+The classifier
+The clock-only baseline agreed with the survey (the validation set) on 77%.
+Adding a rule that members with no Work can't be commuting raised it to 87%.
+Adding an "other" rule using distance (far from home, and far from work or off
+the commute) got it to 89%. Place mattered more than time. Next I'd fix
+"on the way home," which is still over-predicted.
 
-Two questions to answer along the way:
-- Why does the "where members live" map point to the wrong place?
-- What can't this data tell you? (Think about the members who live in Clay.)
+Why "where members live" is the wrong answer
+Clay has the most members (745) but anchors only 48 visits, because most Clay
+members work downtown or in 13057 and buy coffee near work. 13057 anchors 3,872
+visits and has no shop or rival nearby, so it has the highest site score.
+
+What the data can't tell us
+We only see orders at our three city shops. Clay has no shop, so we can't see
+how much Clay members would buy near home if one opened. We also can't see
+non-members or rival purchases.
+
+What I struggled with
+My indentation in busy_table put everything inside the if block, so it
+returned None. I also hit ruff style errors (line length, blank lines). I'll
+run ruff after each file and check indentation before running tests.
