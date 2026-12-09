@@ -40,7 +40,8 @@ WORK_STARTS_BY = 10.0     # hour: weekday visits before this are the commute in
 WORK_ENDS_BY = 15.5       # hour: weekday visits before this are during work
 EVENING_ENDS_BY = 19.5    # hour: weekday visits before this are the commute home
 FAR_KM = 2.0          # km: a shop farther than this from home (or work) isn't "near" it
-OFF_ROUTE_KM = 1.0    # km: a detour bigger than this isn't on the way between home and work
+OFF_ROUTE_KM = 1.0    # km: a bigger detour isn't on the way to work
+
 
 def classify_visits(visits: pd.DataFrame) -> pd.DataFrame:
     """`visits` (from add_features) with a new `reason` column: one of the five
