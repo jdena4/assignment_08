@@ -28,7 +28,7 @@ they are easy to find and change.
 import numpy as np
 import pandas as pd
 
-from .settings import (  # noqa: F401  (OTHER: the baseline never uses it — yet)
+from .settings import (
     DURING_WORK,
     NEAR_HOME,
     ON_THE_WAY_HOME,
@@ -39,7 +39,8 @@ from .settings import (  # noqa: F401  (OTHER: the baseline never uses it — ye
 WORK_STARTS_BY = 10.0     # hour: weekday visits before this are the commute in
 WORK_ENDS_BY = 15.5       # hour: weekday visits before this are during work
 EVENING_ENDS_BY = 19.5    # hour: weekday visits before this are the commute home
-
+FAR_KM = 2.0          # km: a shop farther than this from home (or work) isn't "near" it
+OFF_ROUTE_KM = 1.0    # km: a detour bigger than this isn't on the way between home and work
 
 def classify_visits(visits: pd.DataFrame) -> pd.DataFrame:
     """`visits` (from add_features) with a new `reason` column: one of the five
@@ -53,13 +54,19 @@ def classify_visits(visits: pd.DataFrame) -> pd.DataFrame:
     result = visits.copy()
     weekday = result["weekday"]
     hour = result["hour"]
+    has_work = result["has_work"]
+    far_from_home = result["d_home"] > FAR_KM
+    far_from_work = result["d_work"] > FAR_KM
+    off_route = result["detour"] > OFF_ROUTE_KM
     result["reason"] = np.select(
         [
+            far_from_home & (~has_work | (far_from_work & off_route)),
+            ~has_work,
             weekday & (hour < WORK_STARTS_BY),
             weekday & (hour < WORK_ENDS_BY),
             weekday & (hour < EVENING_ENDS_BY),
         ],
-        [ON_THE_WAY_TO_WORK, DURING_WORK, ON_THE_WAY_HOME],
+        [OTHER, NEAR_HOME, ON_THE_WAY_TO_WORK, DURING_WORK, ON_THE_WAY_HOME],
         default=NEAR_HOME,
     )
     return result
